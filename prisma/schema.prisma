@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Hotel {
+  id          String   @id @default(uuid())
+  name        String
+  destination String
+  stars       Int
+  description String
+  amenities   String[] // e.g., ["wifi", "pool"]
+  images      String[] // URLs
+  rooms       Room[]
+  rates       Rate[]   @relation("HotelRates") // Add explicit relation name
+}
+
+model Room {
+  id      String @id @default(uuid())
+  type    String // e.g., "Standard"
+  hotelId String
+  hotel   Hotel  @relation(fields: [hotelId], references: [id])
+  rates   Rate[]
+}
+
+model Rate {
+  id          String    @id @default(uuid())
+  roomId      String
+  date        DateTime
+  price       Float
+  boardType   String // e.g., "Breakfast"
+  cancellable Boolean
+  room        Room      @relation(fields: [roomId], references: [id])
+  bookings    Booking[]
+  hotel       Hotel     @relation("HotelRates", fields: [hotelId], references: [id]) // Added relation
+  hotelId     String // Foreign key for Hotel
+}
+
+model Booking {
+  id         String    @id @default(uuid())
+  rateId     String
+  customerId String?
+  guestName  String
+  guestEmail String
+  checkIn    DateTime
+  checkOut   DateTime
+  totalPrice Float
+  status     String // "pending", "confirmed"
+  reference  String    @unique
+  rate       Rate      @relation(fields: [rateId], references: [id])
+  customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Customer {
+  id       String    @id @default(uuid())
+  email    String    @unique
+  password String?
+  name     String?
+  bookings Booking[]
+}
+
+model Banner {
+  id     String  @id @default(uuid())
+  image  String
+  text   String
+  active Boolean
+}
+
+model Policy {
+  id      String @id @default(uuid())
+  title   String
+  content String
+}
+
+model Admin {
+  id       String @id @default(uuid())
+  email    String @unique
+  password String
+}

@@ -1,0 +1,1 @@
+// Protected page with bookings overview, etc.
