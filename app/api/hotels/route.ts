@@ -1,1 +1,0 @@
-// Similar for hotels CRUD
